@@ -7,6 +7,7 @@ description: >
   commits, or pushes. Does NOT spawn other agents — the main thread feeds it both finding
   lists and posts the result to GitHub and Linear. Use immediately after both reviewers finish.
 model: sonnet
+effort: medium
 tools:
   - Read
   - Glob

@@ -2,6 +2,7 @@
 name: pre-pr
 description: Run the gastosai-mobile pre-PR quality gate. Executes lint, typecheck, tests, the contract drift guard, secrets scan, version and branch checks, and demands simulator execution evidence. Use before opening any pull request. Returns a pass/fail table.
 model: haiku
+effort: medium
 tools:
   - Read
   - Glob
