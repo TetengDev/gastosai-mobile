@@ -11,7 +11,7 @@ import {
   TextInput,
   View,
 } from "react-native";
-import { parseAmountToCentavos } from "../lib/formatters";
+import { parseAmountToCentavos, withinCentavos } from "../lib/formatters";
 import { Body, Button, ErrorText, Field } from "./ui";
 import { useTheme } from "../theme/useTheme";
 
@@ -179,7 +179,7 @@ export default function AmountSheet({
                 value={amount}
                 // A peso has two decimal places: a third is refused, not rounded into a centavo
                 // the user never typed.
-                onChangeText={(v) => (/\.\d{3}/.test(v) ? undefined : setAmount(v))}
+                onChangeText={(v) => (withinCentavos(v) ? setAmount(v) : undefined)}
                 keyboardType="decimal-pad"
                 inputAccessoryViewID={Platform.OS === "ios" ? ACCESSORY_ID : undefined}
                 placeholder="0.00"

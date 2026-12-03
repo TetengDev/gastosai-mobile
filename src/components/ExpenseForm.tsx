@@ -21,7 +21,7 @@ import type { BudgetSummaryItem, ExpenseRequest, ExpenseResponse } from "../api/
 import { Piso } from "../brand/Piso";
 import { useMonth } from "../context/MonthContext";
 import { useNavOrigin } from "../context/NavOriginContext";
-import { currentMonth, formatCentavos, nowForApi, parseAmountToCentavos } from "../lib/formatters";
+import { currentMonth, formatCentavos, nowForApi, parseAmountToCentavos, withinCentavos } from "../lib/formatters";
 import { Celebrate } from "./Celebrate";
 import { expenseAmountText } from "./money";
 import { Button, ErrorText, Field, Pill } from "./ui";
@@ -355,7 +355,7 @@ export default function ExpenseForm({
               value={amount}
               // A peso has two decimal places: a third is refused, not rounded into a centavo
               // the user never typed.
-              onChangeText={(v) => (/\.\d{3}/.test(v) ? undefined : setAmount(v))}
+              onChangeText={(v) => (withinCentavos(v) ? setAmount(v) : undefined)}
               keyboardType="decimal-pad"
               inputAccessoryViewID={Platform.OS === "ios" ? AMOUNT_ACCESSORY_ID : undefined}
               placeholder="0.00"

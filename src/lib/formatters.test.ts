@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, jest } from "@jest/globals";
-import { currentMonth, formatCentavos, formatDate, formatDateOnly, formatDayMonth, monthRange, nowForApi, parseAmountToCentavos } from "./formatters";
+import { currentMonth, formatCentavos, formatDate, formatDateOnly, formatDayMonth, monthRange, nowForApi, parseAmountToCentavos, withinCentavos } from "./formatters";
 
 /**
  * The integer-centavo pair. The point of the representation is that no amount ever touches a
@@ -39,6 +39,18 @@ describe("formatCentavos", () => {
   it("is exact where dividing by 100 would not be", () => {
     expect(formatCentavos(80070)).toBe("₱800.70");
     expect(formatCentavos(1_000_000_00 + 1)).toBe("₱1,000,000.01");
+  });
+});
+
+describe("withinCentavos", () => {
+  it("takes what a user types on the way to two decimal places", () => {
+    for (const v of ["", "1", "150.", "150.7", "150.75", ".5", "1,234.56"]) {
+      expect(withinCentavos(v)).toBe(true);
+    }
+  });
+
+  it("refuses a third decimal place rather than rounding it into a centavo nobody typed", () => {
+    for (const v of ["150.755", ".005", "1,234.567"]) expect(withinCentavos(v)).toBe(false);
   });
 });
 
