@@ -25,13 +25,14 @@ export default function EditExpense() {
     enabled: Number.isFinite(expenseId),
   });
 
-  // Every mutation invalidates the same three things: this expense, the list, and the month
-  // total. Editing an amount changes the total just as much as creating one does.
+  // Every mutation invalidates the same four things: this expense, the list, the month total and
+  // every month's budget summary. Editing an amount changes them just as much as creating one does.
   const invalidateAll = async () => {
     await Promise.all([
       queryClient.invalidateQueries({ queryKey: ["expenses"] }),
       queryClient.invalidateQueries({ queryKey: ["report", "monthly"] }),
       queryClient.invalidateQueries({ queryKey: ["expense", expenseId] }),
+      queryClient.invalidateQueries({ queryKey: ["budgets", "summary"] }),
     ]);
   };
 
