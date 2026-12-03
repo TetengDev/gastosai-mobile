@@ -22,6 +22,7 @@ import { Piso } from "../brand/Piso";
 import { useMonth } from "../context/MonthContext";
 import { useNavOrigin } from "../context/NavOriginContext";
 import { currentMonth, formatCentavos, nowForApi, parseAmountToCentavos, withinCentavos } from "../lib/formatters";
+import { useFocusGate } from "../lib/useFocusGate";
 import { Celebrate } from "./Celebrate";
 import { expenseAmountText } from "./money";
 import { Button, ErrorText, Field, Pill } from "./ui";
@@ -100,16 +101,11 @@ export function useLogExpense(onError: (message: string) => void): LogExpense {
   useQuery({ queryKey: ["expenses", "all"], queryFn: () => listExpenses() });
 
   const [logged, setLogged] = useState<Logged | null>(null);
-  const focused = useRef(false);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  useFocusEffect(
+  const { focusedRef: focused } = useFocusGate(
     useCallback(() => {
-      focused.current = true;
-      return () => {
-        focused.current = false;
-        clearTimeout(timer.current);
-        setLogged(null);
-      };
+      clearTimeout(timer.current);
+      setLogged(null);
     }, []),
   );
 

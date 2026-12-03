@@ -1,13 +1,13 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Ionicons } from "@expo/vector-icons";
-import { useFocusEffect } from "expo-router";
-import { useCallback, useState } from "react";
+import { useState } from "react";
 import { Alert, Pressable, RefreshControl, ScrollView, Text, View } from "react-native";
 import { errorMessage } from "../../src/api/client";
 import { createGoal, deleteGoal, listGoals, updateGoal } from "../../src/api/goals";
 import type { GoalRequest, GoalResponse } from "../../src/api/types";
 import { formatCentavos, formatDateOnly } from "../../src/lib/formatters";
 import { goalTone, pisoMoodFor } from "../../src/lib/pisoMood";
+import { useFocusGate } from "../../src/lib/useFocusGate";
 import { Piso } from "../../src/brand/Piso";
 import { Celebrate } from "../../src/components/Celebrate";
 import { centavosToInput } from "../../src/components/money";
@@ -66,13 +66,7 @@ export default function Goals() {
   const [celebrated, setCelebrated] = useState<readonly string[]>([]);
   // Only while this tab is on screen: tabs stay mounted when hidden, and a cheer played behind
   // another tab is spent where nobody sees it.
-  const [focused, setFocused] = useState(false);
-  useFocusEffect(
-    useCallback(() => {
-      setFocused(true);
-      return () => setFocused(false);
-    }, []),
-  );
+  const { focused } = useFocusGate();
   const celebration = focused
     ? achieved.map((g) => `goal-${g.id}`).find((e) => !celebrated.includes(e))
     : undefined;

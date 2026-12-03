@@ -1,6 +1,5 @@
-import { useCallback, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { useMutation, useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useFocusEffect } from "expo-router";
 import { RefreshControl, ScrollView } from "react-native";
 import { errorMessage } from "../../src/api/client";
 import { budgetSummary } from "../../src/api/budgets";
@@ -9,6 +8,7 @@ import { listGoals } from "../../src/api/goals";
 import { listRecurring, markRecurringPaid, upcomingBills } from "../../src/api/recurring";
 import { currentMonth, formatMonth, monthRange, nowForApi } from "../../src/lib/formatters";
 import { toBand } from "../../src/lib/pisoMood";
+import { useFocusGate } from "../../src/lib/useFocusGate";
 import { useMonth } from "../../src/context/MonthContext";
 import { Body, Button, ErrorText, MonthStepper } from "../../src/components/ui";
 import { GoalsStrip, Hero, Insights, NeedsAttention, RecentList } from "../../src/components/dashboard/Home";
@@ -98,13 +98,7 @@ export default function Dashboard() {
   };
 
   // Tabs stay mounted when hidden: a cheer played behind another tab is spent where nobody sees it.
-  const [focused, setFocused] = useState(false);
-  useFocusEffect(
-    useCallback(() => {
-      setFocused(true);
-      return () => setFocused(false);
-    }, []),
-  );
+  const { focused } = useFocusGate();
 
   // The report is keyed by "YYYY-MM"; find this month's row rather than assuming ordering.
   const thisMonth = report.data?.find((r) => r.month === month);
