@@ -79,6 +79,7 @@ export default function Dashboard() {
   const marking = useRef(false);
   // The ["recurring"] prefix covers the list and every upcoming month, so a marked bill leaves
   // overdue on the refetch. Returned, so the mutation stays pending until that lands.
+  // Not ["alerts"]: the server's bill alerts read only a bill's schedule, never its paid state.
   const markPaid = useMutation({
     mutationFn: (id: number) => markRecurringPaid(id, currentMonth()),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["recurring"] }),
