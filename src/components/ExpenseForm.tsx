@@ -21,7 +21,8 @@ import type { BudgetSummaryItem, ExpenseRequest, ExpenseResponse } from "../api/
 import { Piso } from "../brand/Piso";
 import { useMonth } from "../context/MonthContext";
 import { useNavOrigin } from "../context/NavOriginContext";
-import { currentMonth, formatCentavos, nowForApi, parseAmountToCentavos } from "../lib/formatters";
+import { currentMonth, formatCentavos, nowForApi, parseAmountToCentavos, withinCentavos } from "../lib/formatters";
+import { useFocusGate } from "../lib/useFocusGate";
 import { Celebrate } from "./Celebrate";
 import { expenseAmountText } from "./money";
 import { Button, ErrorText, Field, Pill } from "./ui";
@@ -100,16 +101,11 @@ export function useLogExpense(onError: (message: string) => void): LogExpense {
   useQuery({ queryKey: ["expenses", "all"], queryFn: () => listExpenses() });
 
   const [logged, setLogged] = useState<Logged | null>(null);
-  const focused = useRef(false);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  useFocusEffect(
+  const { focusedRef: focused } = useFocusGate(
     useCallback(() => {
-      focused.current = true;
-      return () => {
-        focused.current = false;
-        clearTimeout(timer.current);
-        setLogged(null);
-      };
+      clearTimeout(timer.current);
+      setLogged(null);
     }, []),
   );
 
@@ -355,7 +351,7 @@ export default function ExpenseForm({
               value={amount}
               // A peso has two decimal places: a third is refused, not rounded into a centavo
               // the user never typed.
-              onChangeText={(v) => (/\.\d{3}/.test(v) ? undefined : setAmount(v))}
+              onChangeText={(v) => (withinCentavos(v) ? setAmount(v) : undefined)}
               keyboardType="decimal-pad"
               inputAccessoryViewID={Platform.OS === "ios" ? AMOUNT_ACCESSORY_ID : undefined}
               placeholder="0.00"

@@ -42,6 +42,13 @@ export const formatCentavos = (amountCentavos: number | null | undefined): strin
 };
 
 /**
+ * Whether typed amount text stays within two decimal places — the keystroke guard shared by every
+ * amount field. A peso has two: a third is refused as it is typed, not rounded into a centavo the
+ * user never typed.
+ */
+export const withinCentavos = (text: string): boolean => !/\.\d{3}/.test(text);
+
+/**
  * `"150.75"` -> `15075`, and `null` for anything that is not an amount.
  *
  * Typed input is the other direction of the same rule. `parseFloat(x) * 100` is wrong for amounts
